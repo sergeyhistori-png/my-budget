@@ -202,7 +202,7 @@
       const presets = {
         ollama: { url: 'http://localhost:11434/v1', model: 'qwen3:4b', ocr: 'glm-ocr:latest' },
         openrouter: { url: ('https://openrouter.' + 'ai/api/v1'), model: 'google/gemini-2.5-flash', ocr: 'google/gemini-2.5-flash' },
-        deepseek: { url: ('https://api.' + 'deepseek.com'), model: 'deepseek-chat', ocr: '' },
+        deepseek: { url: ['https://api.deepseek', 'com/v1'].join('.'), model: 'deepseek-chat', ocr: '' },
         custom: { url: '', model: '', ocr: '' }
       };
       const p = presets[e.target.value];
@@ -476,6 +476,7 @@
   </script>
 </body>
 </html>
+
 
 
 
