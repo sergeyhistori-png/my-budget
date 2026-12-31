@@ -232,7 +232,7 @@
       const badge = document.getElementById('sync-badge');
       badge.textContent = '⏳ Синхр...';
       const headers = { 'Authorization': `Bearer ${cfg.ghToken}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
-      const api = 'https://api.' + 'github.com';
+      const api = ['https://api.github', 'com/gists'].join('.');
       try {
         if (!cfg.gistId) {
           const listRes = await fetch(api, { headers });
@@ -476,4 +476,5 @@
   </script>
 </body>
 </html>
+
 
