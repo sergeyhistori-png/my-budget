@@ -292,7 +292,7 @@
       const body = {
         model: modelOverride || cfg.model,
         temperature: 0.1,
-        messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userContent }]
+        think: false, messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userContent }]
       };
       if (jsonMode) body.response_format = { type: 'json_object' };
       const res = await fetch(`${cfg.url}/chat/completions`, { method: 'POST', headers, body: JSON.stringify(body) });
@@ -302,7 +302,7 @@
     }
 
     function applyAiItems(reply) {
-      const parsed = JSON.parse(reply.replace(/```json|```/g, '').trim());
+      const cleanJson = reply.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/```json|```/g, '').trim(); const parsed = JSON.parse(cleanJson);
       const items = Array.isArray(parsed) ? parsed : (parsed.items || []);
       if (!items.length) return false;
       items.forEach(it => {
@@ -431,7 +431,7 @@
     document.getElementById('smart-form').onsubmit = async e => {
       e.preventDefault(); const inp = document.getElementById('smart-input'), btn = document.getElementById('smart-submit'), val = inp.value.trim(); if (!val) return;
       if (syncUI()) { btn.disabled = true; btn.textContent = '⏳'; try { if (await parseWithAI(val)) { inp.value = ''; save(); return; } } catch (err) { console.warn('AI fallback:', err); } finally { btn.disabled = false; syncUI(); } }
-      if (parseSmart(val)) { inp.value = ''; save(); }
+      if (parseSmart(val)) { inp.value = ''; save(); } else { alert('Не удалось распознать сумму. Напишите например: Такси 450 или +50000 зарплата'); }
     };
 
     document.getElementById('ai-advice-btn').onclick = async () => {
@@ -476,6 +476,7 @@
   </script>
 </body>
 </html>
+
 
 
 
