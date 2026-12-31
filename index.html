@@ -1,0 +1,307 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Бюджет" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%232563eb'/><stop offset='100%' stop-color='%237c3aed'/></linearGradient></defs><rect width='100' height='100' rx='24' fill='url(%23g)'/><text x='50' y='68' font-size='54' font-family='-apple-system,sans-serif' font-weight='bold' text-anchor='middle' fill='white'>₽</text></svg>" />
+  <title>Мой Бюджет</title>
+  <style>
+    :root { --bg: #f3f4f8; --card: #ffffff; --text: #111827; --muted: #6b7280; --green: #10b981; --red: #ef4444; --primary: #2563eb; --border: #e5e7eb; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0f1115; --card: #1a1d24; --text: #f9fafb; --muted: #9ca3af; --border: #2d323e; } }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom)); }
+    .container { max-width: 480px; margin: 0 auto; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    h1 { font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.5px; }
+    .icon-btn { width: auto; padding: 8px 12px; font-size: 15px; cursor: pointer; }
+    .toolbar { display: flex; gap: 8px; margin-bottom: 14px; }
+    select, input, button { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 16px; background: var(--card); color: var(--text); }
+    .btn-sec { width: auto; color: var(--primary); font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; }
+    .hero-card { background: linear-gradient(135deg, #2563eb 0%, #6d28d9 100%); color: #fff; padding: 20px; border-radius: 22px; margin-bottom: 14px; box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.35); }
+    .hero-label { font-size: 13px; opacity: 0.85; display: flex; justify-content: space-between; }
+    .badge { background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 20px; font-size: 11px; }
+    .hero-balance { font-size: 34px; font-weight: 800; margin: 6px 0 16px; letter-spacing: -1px; }
+    .hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: rgba(0,0,0,0.15); padding: 12px; border-radius: 14px; }
+    .hero-stats span { display: block; font-size: 11px; opacity: 0.8; }
+    .hero-stats strong { font-size: 15px; }
+    .card { background: var(--card); padding: 16px; border-radius: 20px; margin-bottom: 14px; border: 1px solid var(--border); }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .card h2 { font-size: 15px; margin: 0; }
+    .ai-pill { width: auto; padding: 5px 10px; font-size: 12px; font-weight: 600; border-radius: 20px; background: rgba(37,99,235,0.12); color: var(--primary); border: none; cursor: pointer; }
+    .ai-box { margin-top: 12px; padding: 12px; border-radius: 14px; background: rgba(37,99,235,0.08); font-size: 13px; line-height: 1.45; white-space: pre-line; display: none; }
+    .chart-wrap { display: flex; align-items: center; gap: 16px; }
+    canvas { width: 125px; height: 125px; flex-shrink: 0; }
+    .legend { flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+    .legend-item { display: flex; justify-content: space-between; align-items: center; }
+    .legend-left { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .smart-row { display: flex; gap: 8px; }
+    .smart-row button { width: auto; background: var(--primary); color: #fff; border: none; font-weight: 700; padding: 0 18px; cursor: pointer; }
+    .smart-row button:disabled { opacity: 0.6; }
+    details { background: var(--card); border-radius: 16px; margin-bottom: 16px; border: 1px solid var(--border); }
+    summary { padding: 12px 16px; font-size: 14px; font-weight: 600; color: var(--primary); cursor: pointer; }
+    .manual-form { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; gap: 8px; }
+    button[type="submit"] { background: var(--primary); color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    .list-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .clear-btn { width: auto; background: transparent; border: none; color: var(--muted); font-size: 13px; padding: 4px; cursor: pointer; }
+    ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    li { background: var(--card); padding: 12px 14px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border); }
+    .item-info strong { display: block; font-size: 15px; }
+    .item-info small { color: var(--muted); font-size: 12px; }
+    .del-btn { width: auto; background: rgba(239,68,68,0.12); color: var(--red); border: none; padding: 5px 9px; border-radius: 8px; font-size: 12px; margin-left: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top">
+      <h1>Бюджет</h1>
+      <button type="button" class="icon-btn" id="toggle-ai-cfg" title="Настройки ИИ">⚙️ ИИ</button>
+    </div>
+    <div class="card" id="ai-settings" style="display:none">
+      <div class="card-head">
+        <h2>Подключение ИИ (OpenAI-совместимый)</h2>
+        <span style="font-size:12px;color:var(--muted)" id="ai-status">Выкл</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <select id="ai-preset">
+          <option value="ollama">Локально на ПК (Ollama)</option>
+          <option value="deepseek">DeepSeek API (работает на iPhone)</option>
+          <option value="openrouter">OpenRouter (работает на iPhone)</option>
+          <option value="custom">Свой URL (OpenAI / Proxy)</option>
+        </select>
+        <input type="url" id="ai-url" placeholder="Base URL, напр. http://localhost:11434/v1" />
+        <input type="text" id="ai-model" placeholder="Модель, напр. qwen3:4b или deepseek-chat" />
+        <input type="password" id="ai-key" placeholder="API-ключ (для Ollama можно оставить пустым)" />
+        <button type="button" id="save-ai-cfg" style="background:var(--primary);color:#fff;border:none;font-weight:600">Сохранить настройки ИИ</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <select id="month-filter"></select>
+      <button type="button" class="btn-sec" id="export-csv">Excel</button>
+      <button type="button" class="btn-sec" id="import-btn">Импорт</button>
+      <input type="file" id="import-file" accept=".csv" style="display:none" />
+    </div>
+    <div class="hero-card">
+      <div class="hero-label"><span>Общий баланс</span><span class="badge">Автоучёт iOS</span></div>
+      <div class="hero-balance" id="balance">0 ₽</div>
+      <div class="hero-stats">
+        <div><span>Доходы</span><strong id="income">+0 ₽</strong></div>
+        <div><span>Расходы</span><strong id="expense">-0 ₽</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>Расходы по категориям</h2>
+        <button type="button" class="ai-pill" id="ai-advice-btn">✨ Анализ ИИ</button>
+      </div>
+      <div id="chart-content" class="chart-wrap">
+        <canvas id="pie-chart" width="250" height="250"></canvas>
+        <div id="chart-legend" class="legend"></div>
+      </div>
+      <div id="chart-empty" style="color:var(--muted);font-size:13px;text-align:center;display:none;">Нет расходов за период</div>
+      <div id="ai-advice-box" class="ai-box"></div>
+    </div>
+    <div class="card">
+      <form class="smart-row" id="smart-form">
+        <input type="text" id="smart-input" placeholder="SMS, чек или «Такси 450, кофе 250»" required />
+        <button type="submit" id="smart-submit">＋</button>
+      </form>
+    </div>
+    <details>
+      <summary>+ Добавить вручную с датой</summary>
+      <form class="manual-form" id="manual-form">
+        <div class="row">
+          <select id="type"><option value="expense">Расход (-)</option><option value="income">Доход (+)</option></select>
+          <input type="number" inputmode="decimal" id="amount" placeholder="Сумма, ₽" step="any" required />
+        </div>
+        <div class="row">
+          <select id="category">
+            <option value="🛒 Продукты">🛒 Продукты</option>
+            <option value="🚕 Транспорт">🚕 Транспорт</option>
+            <option value="☕ Кафе и отдых">☕ Кафе и отдых</option>
+            <option value="🏠 Жильё и ЖКХ">🏠 Жильё и ЖКХ</option>
+            <option value="💊 Здоровье">💊 Здоровье</option>
+            <option value="💼 Зарплата">💼 Зарплата</option>
+            <option value="📦 Другое">📦 Другое</option>
+          </select>
+          <input type="date" id="tx-date" required />
+        </div>
+        <input type="text" id="note" placeholder="Комментарий" />
+        <button type="submit">Сохранить</button>
+      </form>
+    </details>
+    <div class="list-head"><strong>Операции</strong><button type="button" class="clear-btn" id="clear-all">Очистить</button></div>
+    <ul id="tx-list"></ul>
+  </div>
+  <script>
+    const COLORS = ['#2563eb', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#ec4899', '#6b7280'];
+    const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+    const KEY = 'fintech_ios_v1';
+    const AI_KEY = 'fintech_ai_cfg_v1';
+    const CATS = ['🛒 Продукты','🚕 Транспорт','☕ Кафе и отдых','🏠 Жильё и ЖКХ','💊 Здоровье','💼 Зарплата','📦 Другое'];
+    const RULES = [
+      { cat: '🛒 Продукты', w: ['пятерочка','перекресток','магнит','лента','вкусвилл','ашан','дикси','самокат','лавка','продукт'] },
+      { cat: '🚕 Транспорт', w: ['яндекс','uber','такси','метро','подорожник','тройка','ржд','азс','лукойл','газпром','парковк','делимобиль'] },
+      { cat: '☕ Кафе и отдых', w: ['кофе','кафе','ресторан','вкусно','бургер','додо','пицца','суши','бар','кино','еда','пекарня'] },
+      { cat: '🏠 Жильё и ЖКХ', w: ['жкх','квартплата','интернет','мтс','билайн','мегафон','теле2','аренда','леруа'] },
+      { cat: '💊 Здоровье', w: ['аптека','горздрав','озерки','клиника','врач','анализ','инвитро','гемотест'] }
+    ];
+    let txs = JSON.parse(localStorage.getItem(KEY)) || [];
+    let aiCfg = JSON.parse(localStorage.getItem(AI_KEY)) || { preset: 'ollama', url: 'http://localhost:11434/v1', model: 'qwen3:4b', key: '' };
+    const todayISO = () => new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().split('T')[0];
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+    document.getElementById('tx-date').value = todayISO();
+    function syncAiUI() {
+      document.getElementById('ai-preset').value = aiCfg.preset || 'custom';
+      document.getElementById('ai-url').value = aiCfg.url || '';
+      document.getElementById('ai-model').value = aiCfg.model || '';
+      document.getElementById('ai-key').value = aiCfg.key || '';
+      const active = Boolean(aiCfg.url && (aiCfg.key || aiCfg.url.includes('localhost') || aiCfg.url.includes('127.0.0.1')));
+      document.getElementById('ai-status').textContent = active ? `Готов (${aiCfg.model})` : 'Не настроен';
+      document.getElementById('smart-submit').textContent = active ? '✨' : '＋';
+      return active;
+    }
+    document.getElementById('toggle-ai-cfg').onclick = () => { const b = document.getElementById('ai-settings'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; };
+    document.getElementById('ai-preset').onchange = e => {
+      const presets = {
+        ollama: { url: 'http://localhost:11434/v1', model: 'qwen3:4b' },
+        deepseek: { url: 'https://api.deepseek.com', model: 'deepseek-chat' },
+        openrouter: { url: 'https://openrouter.ai/api/v1', model: 'google/gemini-2.5-flash' },
+        custom: { url: '', model: '' }
+      };
+      const p = presets[e.target.value];
+      if (p && e.target.value !== 'custom') { document.getElementById('ai-url').value = p.url; document.getElementById('ai-model').value = p.model; }
+    };
+    document.getElementById('save-ai-cfg').onclick = () => {
+      aiCfg = { preset: document.getElementById('ai-preset').value, url: document.getElementById('ai-url').value.trim().replace(/\/+$/, ''), model: document.getElementById('ai-model').value.trim(), key: document.getElementById('ai-key').value.trim() };
+      localStorage.setItem(AI_KEY, JSON.stringify(aiCfg)); syncAiUI(); document.getElementById('ai-settings').style.display = 'none';
+    };
+    async function askAI(systemPrompt, userPrompt, jsonMode = false) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (aiCfg.key) headers['Authorization'] = `Bearer ${aiCfg.key}`;
+      const body = { model: aiCfg.model, temperature: 0.2, messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }] };
+      if (jsonMode) body.response_format = { type: 'json_object' };
+      const res = await fetch(`${aiCfg.url}/chat/completions`, { method: 'POST', headers, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return data.choices[0].message.content;
+    }
+    function parseSmart(raw, fAmt = null, fMerch = '') {
+      const clean = raw.replace(/\s+/g, ' ').trim();
+      const isInc = /(зачислен|пополнени|перевод от|возврат|зарплат|кэшбэк|\+)/i.test(clean) && !/(покупка|оплата|списание)/i.test(clean);
+      const noCards = clean.replace(/(?:mir|visa|mc|карта|\*)[- ]?\d{4}/gi, '');
+      let amt = fAmt ? parseFloat(String(fAmt).replace(',', '.')) : null;
+      if (!amt) {
+        const m = noCards.match(/(\d[\d\s]*[.,]?\d*)\s*(?:₽|руб|р\b)/i);
+        amt = m ? parseFloat(m[1].replace(/\s/g,'').replace(',','.')) : (noCards.match(/\d+(?:[.,]\d+)?/g)||[]).map(n=>parseFloat(n.replace(',','.'))).find(n=>n>0&&n<50000000);
+      }
+      if (!amt || amt <= 0) return false;
+      const ctx = (fMerch + ' ' + clean).toLowerCase();
+      const found = RULES.find(r => r.w.some(w => ctx.includes(w)));
+      const cat = isInc ? '💼 Зарплата' : (found ? found.cat : '📦 Другое');
+      const note = fMerch || noCards.replace(/(\d[\d\s]*[.,]?\d*)\s*(?:₽|руб|р\b)?/gi, '').trim().slice(0, 35) || 'Операция';
+      txs.unshift({ id: uid(), type: isInc?'income':'expense', amount: amt, category: cat, isoDate: todayISO(), note });
+      return true;
+    }
+    async function parseWithAI(raw) {
+      const sys = `Ты финансовый парсер. Сегодня ${todayISO()}. Извлеки ВСЕ операции из текста. Верни строго JSON: {"items":[{"type":"expense"|"income","amount":number,"category":string,"isoDate":"YYYY-MM-DD","note":string}]}. Категории: ${CATS.join(', ')}.`;
+      const reply = await askAI(sys, raw, true);
+      const parsed = JSON.parse(reply.replace(/```json|```/g, '').trim());
+      const items = Array.isArray(parsed) ? parsed : (parsed.items || []);
+      if (!items.length) return false;
+      items.forEach(it => {
+        const amt = parseFloat(it.amount);
+        if (amt > 0) txs.unshift({ id: uid(), type: it.type === 'income' ? 'income' : 'expense', amount: amt, category: CATS.includes(it.category) ? it.category : '📦 Другое', isoDate: /^\d{4}-\d{2}-\d{2}$/.test(it.isoDate) ? it.isoDate : todayISO(), note: String(it.note || 'Операция').slice(0, 45) });
+      });
+      return true;
+    }
+    const p = new URLSearchParams(location.search);
+    if (p.has('sms') || p.has('amount')) { if (parseSmart(p.get('sms')||'', p.get('amount'), p.get('merchant')||'')) localStorage.setItem(KEY, JSON.stringify(txs)); history.replaceState({}, '', location.pathname); }
+    const mf = document.getElementById('month-filter');
+    const fmt = n => n.toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
+    function render() {
+      const prev = mf.value, cur = todayISO().slice(0,7), set = new Set([cur]);
+      txs.forEach(t => set.add(t.isoDate.slice(0,7)));
+      const sorted = [...set].sort().reverse();
+      mf.innerHTML = `<option value="all">📅 За всё время</option>` + sorted.map(ym => `<option value="${ym}">${MONTHS[+ym.split('-')[1]-1]} ${ym.split('-')[0]}</option>`).join('');
+      mf.value = (prev === 'all' || set.has(prev)) ? prev : cur;
+      const list = mf.value === 'all' ? txs : txs.filter(t => t.isoDate.startsWith(mf.value));
+      const ul = document.getElementById('tx-list'); ul.innerHTML = '';
+      let inc = 0, exp = 0; const expList = [];
+      list.forEach(t => {
+        t.type === 'income' ? inc += t.amount : (exp += t.amount, expList.push(t));
+        const [y, m, d] = t.isoDate.split('-');
+        ul.innerHTML += `<li><div class="item-info"><strong>${esc(t.category)} · ${esc(t.note)}</strong><small>${d}.${m}.${y}</small></div><div><strong style="color:${t.type==='income'?'var(--green)':'var(--red)'}">${t.type==='income'?'+':'-'}${fmt(t.amount)}</strong><button class="del-btn" onclick="del('${t.id}')">✕</button></div></li>`;
+      });
+      document.getElementById('balance').textContent = fmt(inc - exp);
+      document.getElementById('income').textContent = '+' + fmt(inc);
+      document.getElementById('expense').textContent = '-' + fmt(exp);
+      const cvs = document.getElementById('pie-chart'), ctx = cvs.getContext('2d'), leg = document.getElementById('chart-legend');
+      ctx.clearRect(0,0,250,250); leg.innerHTML = '';
+      if (!expList.length) { document.getElementById('chart-content').style.display='none'; document.getElementById('chart-empty').style.display='block'; return; }
+      document.getElementById('chart-content').style.display='flex'; document.getElementById('chart-empty').style.display='none';
+      const byCat = {}; expList.forEach(t => byCat[t.category] = (byCat[t.category]||0) + t.amount);
+      let st = -Math.PI/2;
+      Object.entries(byCat).sort((a,b)=>b[1]-a[1]).forEach(([c, v], i) => {
+        const ang = (v/exp)*2*Math.PI, col = COLORS[i%COLORS.length];
+        ctx.beginPath(); ctx.moveTo(125,125); ctx.arc(125,125,115,st,st+ang); ctx.fillStyle=col; ctx.fill(); st+=ang;
+        leg.innerHTML += `<div class="legend-item"><div class="legend-left"><span class="dot" style="background:${col}"></span><span>${esc(c)}</span></div><strong>${Math.round(v/exp*100)}%</strong></div>`;
+      });
+      ctx.beginPath(); ctx.arc(125,125,65,0,2*Math.PI); ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--card'); ctx.fill();
+    }
+    const save = () => { txs.sort((a,b)=>b.isoDate.localeCompare(a.isoDate)); localStorage.setItem(KEY, JSON.stringify(txs)); render(); };
+    window.del = id => { txs = txs.filter(t => t.id !== id); save(); };
+    mf.onchange = () => { document.getElementById('ai-advice-box').style.display = 'none'; render(); };
+    document.getElementById('smart-form').onsubmit = async e => {
+      e.preventDefault(); const inp = document.getElementById('smart-input'), btn = document.getElementById('smart-submit'), val = inp.value.trim(); if (!val) return;
+      if (syncAiUI()) { btn.disabled = true; btn.textContent = '⏳'; try { if (await parseWithAI(val)) { inp.value = ''; save(); return; } } catch (err) { console.warn('AI fallback:', err); } finally { btn.disabled = false; syncAiUI(); } }
+      if (parseSmart(val)) { inp.value = ''; save(); }
+    };
+    document.getElementById('ai-advice-btn').onclick = async () => {
+      const box = document.getElementById('ai-advice-box');
+      if (!syncAiUI()) { document.getElementById('ai-settings').style.display = 'block'; alert('Сначала укажите настройки ИИ.'); return; }
+      const list = mf.value === 'all' ? txs : txs.filter(t => t.isoDate.startsWith(mf.value));
+      if (!list.length) { alert('Нет операций за выбранный период'); return; }
+      box.style.display = 'block'; box.textContent = 'Анализирую траты...';
+      try {
+        const summary = list.slice(0, 60).map(t => `${t.isoDate}: ${t.type==='income'?'+':'-'}${t.amount}₽ (${t.category} - ${t.note})`).join('\n');
+        box.textContent = await askAI('Ты финансовый помощник. Дай 3 коротких совета по экономии на основе операций за период. Без воды.', summary);
+      } catch (err) { box.textContent = `Ошибка связи с ИИ: ${err.message}`; }
+    };
+    document.getElementById('manual-form').onsubmit = e => {
+      e.preventDefault(); const a = parseFloat(document.getElementById('amount').value); if(!a) return;
+      txs.unshift({ id: uid(), type: document.getElementById('type').value, amount: a, category: document.getElementById('category').value, isoDate: document.getElementById('tx-date').value, note: document.getElementById('note').value||'Вручную' });
+      document.getElementById('amount').value=''; save();
+    };
+    document.getElementById('clear-all').onclick = () => { if(confirm('Очистить всё?')){ txs=[]; save(); } };
+    document.getElementById('export-csv').onclick = () => {
+      const csv = '\uFEFFДата;Тип;Категория;Сумма;Описание\n' + txs.map(t=>`${t.isoDate};${t.type==='income'?'Доход':'Расход'};"${t.category.replace(/"/g,'""')}";${t.amount};"${t.note.replace(/"/g,'""')}"`).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download = `budget_${todayISO()}.csv`; a.click();
+    };
+    document.getElementById('import-btn').onclick = () => document.getElementById('import-file').click();
+    document.getElementById('import-file').onchange = e => {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        ev.target.result.replace(/^\uFEFF/,'').split(/\r?\n/).slice(1).forEach(l => {
+          if (!l.trim()) return;
+          const cols = l.split(';').map(c => c.replace(/^"|"$/g, '').replace(/""/g, '"').trim());
+          const amt = parseFloat((cols[3] || '').replace(',', '.'));
+          if (/^\d{4}-\d{2}-\d{2}$/.test(cols[0]) && amt > 0) txs.push({ id: uid(), isoDate: cols[0], type: cols[1] === 'Доход' ? 'income' : 'expense', category: cols[2] || '📦 Другое', amount: amt, note: cols[4] || 'Импорт' });
+        });
+        e.target.value = ''; save();
+      };
+      r.readAsText(file, 'utf-8');
+    };
+    syncAiUI(); render();
+  </script>
+</body>
+</html>
+
+
+
