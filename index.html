@@ -275,7 +275,7 @@
       const badge = document.getElementById('sync-badge');
       badge.textContent = '⏳ Сохраняю...';
       try {
-        await fetch('https://api.' + `github.com{cfg.gistId}`, {
+        await fetch(["https://api.github","com/gists"].join(".") + "/" + cfg.gistId, {
           method: 'PATCH',
           headers: { 'Authorization': `Bearer ${cfg.ghToken}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
           body: JSON.stringify({ files: { 'budget_sync.json': { content: JSON.stringify(txs) } } })
@@ -476,6 +476,7 @@
   </script>
 </body>
 </html>
+
 
 
 
