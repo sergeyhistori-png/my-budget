@@ -39,7 +39,7 @@
     .legend-item { display: flex; justify-content: space-between; align-items: center; }
     .legend-left { display: flex; align-items: center; gap: 6px; }
     .dot { width: 9px; height: 9px; border-radius: 50%; }
-    .smart-row { display: flex; gap: 6px; }
+    .smart-row { display: flex; gap: 6px; align-items: center; } .smart-row input { flex: 1; min-width: 0; }
     .smart-row button { width: auto; background: var(--primary); color: #fff; border: none; font-weight: 700; padding: 0 15px; cursor: pointer; flex-shrink: 0; }
     .smart-row button.cam-btn { background: rgba(37,99,235,0.12); color: var(--primary); font-size: 18px; padding: 0 13px; }
     .smart-row button:disabled { opacity: 0.6; }
@@ -430,7 +430,7 @@
 
     document.getElementById('smart-form').onsubmit = async e => {
       e.preventDefault(); const inp = document.getElementById('smart-input'), btn = document.getElementById('smart-submit'), val = inp.value.trim(); if (!val) return;
-      if (syncUI()) { btn.disabled = true; btn.textContent = '⏳'; try { if (await parseWithAI(val)) { inp.value = ''; save(); return; } } catch (err) { console.warn('AI fallback:', err); } finally { btn.disabled = false; syncUI(); } }
+      const nums = val.match(/\d+(?:[.,]\d+)?/g) || []; if (syncUI() && nums.length > 1) { btn.disabled = true; btn.textContent = '⏳'; try { if (await parseWithAI(val)) { inp.value = ''; save(); return; } } catch (err) { console.warn('AI fallback:', err); } finally { btn.disabled = false; syncUI(); } }
       if (parseSmart(val)) { inp.value = ''; save(); } else { alert('Не удалось распознать сумму. Напишите например: Такси 450 или +50000 зарплата'); }
     };
 
@@ -476,6 +476,7 @@
   </script>
 </body>
 </html>
+
 
 
 
